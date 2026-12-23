@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [4.1.0](https://github.com/sous-chefs/kafka/compare/v4.0.1...v4.1.0) (2026-12-23)
+
+
+### Features
+
+* reconcile Kafka storage and service policies ([#261](https://github.com/sous-chefs/kafka/issues/261)) ([d681340](https://github.com/sous-chefs/kafka/commit/d681340471b8e07e4198bd1ce246f62e597e7551))
+
 ## [4.0.1](https://github.com/sous-chefs/kafka/compare/v4.0.0...v4.0.1) (2026-08-17)
 
 
