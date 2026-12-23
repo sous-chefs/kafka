@@ -32,3 +32,7 @@ kafka_config 'default' do
   )
 end
 ```
+
+## Instance controls
+
+Use `server_mode` and `env_mode` to set file modes (defaults `0600` and `0644`). The `log_dirs` alias maps to `log.dirs`. Explicit dotted keys win. Log4j accepts symbol keys and arrays of logger appenders.

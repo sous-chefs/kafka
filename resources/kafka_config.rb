@@ -29,7 +29,7 @@ action :create do
   file new_resource.env_path do
     owner 'root'
     group 'root'
-    mode '0644'
+    mode new_resource.env_mode
     content kafka_env_content
     notifies :restart, "systemd_unit[#{new_resource.service_name}.service]", :delayed if new_resource.automatic_restart
   end
@@ -41,18 +41,21 @@ action :create do
     group new_resource.group
     mode '0644'
     helpers(Kafka::Log4J)
-    variables(config: new_resource.log4j_config || kafka_default_log4j_config)
+    variables(config: (new_resource.log4j_config || kafka_default_log4j_config).transform_keys(&:to_s))
     notifies :restart, "systemd_unit[#{new_resource.service_name}.service]", :delayed if new_resource.automatic_restart
   end
 
+  properties = new_resource.broker_config.transform_keys(&:to_s)
+  legacy_dirs = properties.delete('log_dirs')
+  properties['log.dirs'] ||= legacy_dirs if legacy_dirs
   template ::File.join(new_resource.config_dir, 'server.properties') do
     source 'server.properties.erb'
     cookbook 'kafka'
     owner new_resource.user
     group new_resource.group
-    mode '0600'
+    mode new_resource.server_mode
     helpers(Kafka::Configuration)
-    variables(config: new_resource.broker_config.sort_by { |key, _value| key.to_s })
+    variables(config: properties.sort)
     notifies :restart, "systemd_unit[#{new_resource.service_name}.service]", :delayed if new_resource.automatic_restart
   end
 end

@@ -17,7 +17,7 @@ module Kafka
     end
 
     def kafka_download_url(resource = new_resource)
-      [resource.base_url, resource.version, kafka_archive_name(resource)].join('/')
+      [resource.base_url.delete_suffix('/'), resource.version, kafka_archive_name(resource)].join('/')
     end
 
     def kafka_jar_path(resource = new_resource)
@@ -31,6 +31,17 @@ module Kafka
     def kafka_log_dirs(resource = new_resource)
       value = resource.broker_config['log.dirs'] || resource.broker_config[:'log.dirs'] || resource.broker_config[:log_dirs]
       Array(value).flat_map { |entry| entry.to_s.split(',') }.map(&:strip).reject(&:empty?)
+    end
+
+    def kafka_storage_dirs(resource = new_resource)
+      config = resource.broker_config.transform_keys(&:to_s)
+      dirs = kafka_log_dirs(resource)
+      if dirs.empty? && config['log_dirs']
+        dirs = Array(config['log_dirs']).flat_map { |entry| entry.to_s.split(',') }.map(&:strip).reject(&:empty?)
+      end
+      dirs << config['log.dir'] if dirs.empty? && config['log.dir']
+      dirs << config['metadata.log.dir'] if config['metadata.log.dir']
+      dirs.uniq
     end
 
     def kafka_normalize_checksum(value)
@@ -138,8 +149,10 @@ module Kafka
         'ExecStart' => "#{::File.join(resource.install_dir, 'bin', 'kafka-server-start.sh')} #{::File.join(resource.config_dir, 'server.properties')}",
         'ExecStop' => ::File.join(resource.install_dir, 'bin', 'kafka-server-stop.sh'),
         'TimeoutStopSec' => resource.kill_timeout.to_s,
-        'Restart' => 'on-failure',
-      }
+        'Restart' => resource.restart_policy || 'on-failure',
+        'RestartSec' => resource.restart_delay&.to_s,
+        'MemoryMax' => ("#{resource.memory_max}M" if resource.memory_max),
+      }.compact
       service['LimitNOFILE'] = resource.ulimit_file.to_s if resource.ulimit_file
 
       {

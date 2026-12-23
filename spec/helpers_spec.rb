@@ -31,7 +31,10 @@ describe Kafka::Helpers do
       :env_path,
       :config_dir,
       :kill_timeout,
-      :ulimit_file
+      :ulimit_file,
+      :restart_policy,
+      :restart_delay,
+      :memory_max
     ).new(
       '4.2.1',
       '2.13',
@@ -59,6 +62,8 @@ describe Kafka::Helpers do
   it 'builds archive names and URLs' do
     expect(helper.kafka_archive_name(resource)).to eq('kafka_2.13-4.2.1.tgz')
     expect(helper.kafka_download_url(resource)).to eq('https://downloads.apache.org/kafka/4.2.1/kafka_2.13-4.2.1.tgz')
+    resource.base_url = 'https://mirror.example.org/kafka/'
+    expect(helper.kafka_download_url(resource)).to eq('https://mirror.example.org/kafka/4.2.1/kafka_2.13-4.2.1.tgz')
   end
 
   it 'normalizes checksum strings' do
