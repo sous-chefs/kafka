@@ -21,7 +21,7 @@ action_class do
 end
 
 action :create do
-  if new_resource.format_storage && new_resource.cluster_id.to_s.empty?
+  if new_resource.format_storage && new_resource.cluster_id.to_s.strip.empty?
     raise Chef::Exceptions::ValidationFailed, 'cluster_id is required when format_storage is true'
   end
 
@@ -46,7 +46,7 @@ action :create do
     recursive true
   end
 
-  kafka_log_dirs.each do |dir|
+  kafka_storage_dirs.each do |dir|
     directory dir do
       owner new_resource.user
       group new_resource.group
@@ -78,6 +78,8 @@ action :create do
     install_dir new_resource.install_dir
     config_dir new_resource.config_dir
     log_dir new_resource.log_dir
+    env_mode new_resource.env_mode
+    server_mode new_resource.server_mode
     broker_config new_resource.broker_config
     log4j_config new_resource.log4j_config if new_resource.log4j_config
     env_path new_resource.env_path
@@ -93,8 +95,12 @@ action :create do
     action :create
   end
 
+  storage = kafka_storage_dirs
+  known_logs = new_resource.broker_config.any? { |key, value| %w(log.dirs log.dir log_dirs).include?(key.to_s) && !Array(value).empty? }
   execute "format kafka storage for #{new_resource.instance_name}" do
-    command "#{::File.join(new_resource.install_dir, 'bin', 'kafka-storage.sh')} format --ignore-formatted -t #{new_resource.cluster_id} -c #{::File.join(new_resource.config_dir, 'server.properties')}"
+    command [::File.join(new_resource.install_dir, 'bin', 'kafka-storage.sh'), 'format', '--ignore-formatted',
+             '-t', new_resource.cluster_id.to_s, '-c', ::File.join(new_resource.config_dir, 'server.properties')]
+    not_if { known_logs && !storage.empty? && storage.all? { |dir| ::File.file?(::File.join(dir, 'meta.properties')) } }
     user new_resource.user
     group new_resource.group
     only_if { new_resource.format_storage }
@@ -111,6 +117,9 @@ action :create do
     automatic_restart new_resource.automatic_restart
     ulimit_file new_resource.ulimit_file
     kill_timeout new_resource.kill_timeout
+    restart_policy new_resource.restart_policy
+    restart_delay new_resource.restart_delay unless new_resource.restart_delay.nil?
+    memory_max new_resource.memory_max if new_resource.memory_max
     action start_service_action(new_resource)
   end
 end

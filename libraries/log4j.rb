@@ -19,7 +19,8 @@ module Kafka
     end
 
     def render_logger(name, options)
-      level_appender = [options['level'], options['appender']].compact.join(', ')
+      options = options.transform_keys(&:to_s)
+      level_appender = [options['level'], *Array(options['appender'])].compact.join(', ')
       definition = format('log4j.logger.%s=%s', name, level_appender)
       content = [definition]
       unless (additivity = options['additivity']).nil?

@@ -72,3 +72,7 @@ control 'kafka-service-01' do
     its('stdout.strip') { should match(/^\d+$/) }
   end
 end
+
+describe command('systemctl show kafka -p RestartUSec') do
+  its('stdout') { should include 'RestartUSec=5s' }
+end

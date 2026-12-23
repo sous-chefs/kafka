@@ -32,6 +32,8 @@ kafka_broker 'default' do
   heap_opts '-Xmx256M -Xms256M'
   ulimit_file 128000
   automatic_start true
+  restart_delay 5
+  env_mode '0600'
   format_storage true
   cluster_id 'MkU3OEVBNTcwNTJENDM2Qk'
   broker_config(

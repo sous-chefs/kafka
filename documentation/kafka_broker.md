@@ -47,3 +47,7 @@ kafka_broker 'default' do
   )
 end
 ```
+
+## Instance controls
+
+The broker creates storage for `log.dir` and `metadata.log.dir` as well as `log.dirs`. With explicit data directories, KRaft formatting skips complete layouts. Pass a nonblank cluster ID. The broker also accepts the service limits and file modes below. See [service](kafka_service.md) and [configuration](kafka_config.md).

@@ -33,3 +33,7 @@ kafka_service 'default' do
   action :start
 end
 ```
+
+## Instance controls
+
+Use `:enable` and `:disable` independently of start and stop. Set `restart_policy` to `no`, `on-failure` (default) or `always`. Optional `restart_delay` uses seconds and `memory_max` uses MiB.

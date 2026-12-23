@@ -13,3 +13,6 @@ property :generic_opts, [String, nil], default: nil
 property :gc_log_opts, [String, nil], default: nil
 property :log4j_opts, [String, nil], default: lazy { "-Dlog4j.configuration=file:#{::File.join(config_dir, 'log4j.properties')}" }
 property :jvm_performance_opts, [String, nil], default: '-server -Djava.awt.headless=true'
+
+property :env_mode, String, default: '0644', regex: /\A0[0-7]{3}\z/
+property :server_mode, String, default: '0600', regex: /\A0[0-7]{3}\z/

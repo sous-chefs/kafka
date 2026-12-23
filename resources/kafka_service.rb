@@ -43,3 +43,11 @@ action :delete do
     action [:stop, :disable, :delete]
   end
 end
+
+%i(enable disable).each do |operation|
+  action operation do
+    systemd_unit "#{new_resource.service_name}.service" do
+      action operation
+    end
+  end
+end

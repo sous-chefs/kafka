@@ -17,6 +17,7 @@ action :install do
     group new_resource.group
     mode '0755'
     recursive true
+    not_if { kafka_installed? }
   end
 
   remote_file kafka_archive_path do
